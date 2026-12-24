@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// RBAC Models
+// ============================================================
+
+/// Represents system roles (BUYER, SELLER, ADMIN)
+/// System roles have hierarchical levels for permission inheritance
+model Role {
+  id          String       @id @default(cuid())
+  name        String       @unique // BUYER, SELLER, ADMIN
+  description String?
+  level       Int          @default(0) // Hierarchy: ADMIN(100) > SELLER(50) > BUYER(10)
+  isSystem    Boolean      @default(true) // System roles cannot be deleted
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relations
+  users       User[]
+  permissions RolePermission[]
+
+  @@index([name])
+  @@index([level])
+}
+
+/// Represents granular permissions for specific actions on resources
+/// Follows the format: {ACTION}_{SCOPE?}_{RESOURCE}
+model Permission {
+  id          String       @id @default(cuid())
+  name        String       @unique // CREATE_LISTING, EDIT_LISTING, MANAGE_USERS, etc.
+  description String?
+  resource    String       // Resource type: LISTING, USER, BID, PURCHASE, SYSTEM
+  action      String       // Action: CREATE, READ, UPDATE, DELETE, MANAGE
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relations
+  roles       RolePermission[]
+
+  @@unique([resource, action])
+  @@index([resource])
+  @@index([action])
+}
+
+/// Many-to-many relationship between Roles and Permissions
+/// Allows flexible role-permission assignment
+model RolePermission {
+  id           String     @id @default(cuid())
+  roleId       String
+  permissionId String
+  createdAt    DateTime   @default(now())
+
+  // Relations
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+// ============================================================
+// User Model with RBAC
+// ============================================================
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  name          String?
+  password      String?    // Optional for OAuth users
+  emailVerified DateTime?  // When email was verified
+  image         String?    // Profile image URL from OAuth provider
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // RBAC fields
+  roleId        String     // Foreign key to Role table
+  role          Role       @relation(fields: [roleId], references: [id])
+
+  // Existing relations
+  accounts      Account[]  // OAuth provider accounts
+  bids          Bid[]
+  itemsBought   Item[]     @relation("ItemPurchases")
+  items         Item[]     @relation("ItemListings")
+  purchases     Purchase[]
+
+  @@index([roleId])
+  @@index([email])
+}
+
+// OAuth provider accounts (NextAuth.js compatible)
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String  // "oauth" | "oidc" | "email"
+  provider          String  // "google" | "github" | etc
+  providerAccountId String  // Provider's unique user ID
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Item {
+  id            String      @id @default(cuid())
+  name          String
+  description   String
+  startingPrice Float
+  currentPrice  Float
+  imageUrl      String?
+  startTime     DateTime
+  endTime       DateTime
+  ownerId       String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  buyItNowPrice Float?
+  buyerId       String?
+  listingType   ListingType @default(AUCTION)
+  status        ItemStatus  @default(ACTIVE)
+  bids          Bid[]
+  buyer         User?       @relation("ItemPurchases", fields: [buyerId], references: [id])
+  owner         User        @relation("ItemListings", fields: [ownerId], references: [id])
+  purchases     Purchase?
+  images        ItemImage[]
+
+  @@index([createdAt(sort: Desc)])
+  @@index([endTime])
+  @@index([ownerId])
+  @@index([status])
+  @@index([listingType])
+  @@index([buyerId])
+}
+
+model Bid {
+  id        String   @id @default(cuid())
+  amount    Float
+  itemId    String
+  bidderId  String
+  createdAt DateTime @default(now())
+  bidder    User     @relation(fields: [bidderId], references: [id])
+  item      Item     @relation(fields: [itemId], references: [id])
+
+  @@index([itemId])
+  @@index([bidderId])
+}
+
+model Purchase {
+  id        String   @id @default(cuid())
+  itemId    String   @unique
+  buyerId   String
+  amount    Float
+  createdAt DateTime @default(now())
+  buyer     User     @relation(fields: [buyerId], references: [id])
+  item      Item     @relation(fields: [itemId], references: [id])
+
+  @@index([buyerId])
+  @@index([itemId])
+}
+
+model ItemImage {
+  id        String   @id @default(cuid())
+  itemId    String
+  url       String
+  order     Int
+  createdAt DateTime @default(now())
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+  @@unique([itemId, order])
+}
+
+enum ListingType {
+  AUCTION
+  BUY_IT_NOW
+  BOTH
+}
+
+enum ItemStatus {
+  ACTIVE
+  SOLD
+  EXPIRED
+  CANCELLED
+}

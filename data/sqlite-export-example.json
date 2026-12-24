@@ -1,0 +1,80 @@
+{
+  "version": "1.0.0",
+  "exportedAt": "2025-10-16T10:30:00.000Z",
+  "users": [
+    {
+      "id": "clx1abc123def456",
+      "email": "john.doe@example.com",
+      "name": "John Doe",
+      "password": "$2a$10$abcdefghijklmnopqrstuvwxyz123456",
+      "createdAt": "2025-10-01T10:00:00.000Z",
+      "updatedAt": "2025-10-01T10:00:00.000Z"
+    },
+    {
+      "id": "clx2def456ghi789",
+      "email": "jane.smith@example.com",
+      "name": "Jane Smith",
+      "password": "$2a$10$bcdefghijklmnopqrstuvwxyz234567",
+      "createdAt": "2025-10-02T11:00:00.000Z",
+      "updatedAt": "2025-10-02T11:00:00.000Z"
+    }
+  ],
+  "items": [
+    {
+      "id": "clx3ghi789jkl012",
+      "name": "Vintage Camera",
+      "description": "A beautiful vintage camera from the 1960s in excellent condition",
+      "startingPrice": 50.00,
+      "currentPrice": 75.00,
+      "imageUrl": "https://example.com/images/camera.jpg",
+      "startTime": "2025-10-05T09:00:00.000Z",
+      "endTime": "2025-10-12T09:00:00.000Z",
+      "ownerId": "clx1abc123def456",
+      "createdAt": "2025-10-05T08:00:00.000Z",
+      "updatedAt": "2025-10-10T12:30:00.000Z"
+    },
+    {
+      "id": "clx4jkl012mno345",
+      "name": "Rare Book Collection",
+      "description": "First edition books from famous authors",
+      "startingPrice": 100.00,
+      "currentPrice": 150.00,
+      "imageUrl": null,
+      "startTime": "2025-10-06T10:00:00.000Z",
+      "endTime": "2025-10-13T10:00:00.000Z",
+      "ownerId": "clx2def456ghi789",
+      "createdAt": "2025-10-06T09:00:00.000Z",
+      "updatedAt": "2025-10-11T14:20:00.000Z"
+    }
+  ],
+  "bids": [
+    {
+      "id": "clx5mno345pqr678",
+      "amount": 60.00,
+      "itemId": "clx3ghi789jkl012",
+      "bidderId": "clx2def456ghi789",
+      "createdAt": "2025-10-08T10:00:00.000Z"
+    },
+    {
+      "id": "clx6pqr678stu901",
+      "amount": 75.00,
+      "itemId": "clx3ghi789jkl012",
+      "bidderId": "clx2def456ghi789",
+      "createdAt": "2025-10-10T12:30:00.000Z"
+    },
+    {
+      "id": "clx7stu901vwx234",
+      "amount": 120.00,
+      "itemId": "clx4jkl012mno345",
+      "bidderId": "clx1abc123def456",
+      "createdAt": "2025-10-09T15:00:00.000Z"
+    },
+    {
+      "id": "clx8vwx234yzA567",
+      "amount": 150.00,
+      "itemId": "clx4jkl012mno345",
+      "bidderId": "clx1abc123def456",
+      "createdAt": "2025-10-11T14:20:00.000Z"
+    }
+  ]
+}

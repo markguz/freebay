@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: freebay_postgres_dev
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: freebay
+    ports:
+      - "5433:5432"
+    networks:
+      - freebay-dev-network
+    # Volatile storage (no persistence for dev)
+    # Data is lost when container stops - clean slate on restart
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d freebay"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=100"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: freebay_app_dev
+    ports:
+      - "3003:3000"
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/freebay?schema=public"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - freebay-dev-network
+    volumes:
+      # Mount entire project for hot reloading
+      - .:/app
+      # Exclude node_modules from mount
+      - /app/node_modules
+      - /app/.next
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+networks:
+  freebay-dev-network:
+    driver: bridge
