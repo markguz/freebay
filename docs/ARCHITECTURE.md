@@ -1,10 +1,10 @@
 # FreeBay Architecture & Security Overview
 
 ## Stack
-- **Frontend / API**: Next.js 14 App Router (`src/app/`), React 18, TypeScript (`strict: true`), Tailwind CSS v4, SWR
+- **Frontend / API**: Next.js 16 App Router (`src/app/`), React 19, TypeScript (`strict: true`), Tailwind CSS v4, SWR
 - **Authentication**: NextAuth v5 (`src/auth.ts`) with Credentials + Google OAuth providers and JWT sessions (7-day max age, 5-minute DB role/permission refresh)
 - **Database**: PostgreSQL 16 via Prisma (`prisma/schema.prisma`, singleton client in `src/lib/prisma.ts`)
-- **Edge Middleware**: `src/middleware.ts` (security headers, CSP, HTTPS redirect anchored to `NEXTAUTH_URL`, fixed-window rate limiting via `src/lib/rate-limit.ts`)
+- **Proxy**: `src/proxy.ts` (security headers, CSP, HTTPS redirect anchored to `NEXTAUTH_URL`, fixed-window rate limiting via `src/lib/rate-limit.ts`)
 
 ## API Routes
 

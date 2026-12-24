@@ -46,14 +46,6 @@ next-env.d.ts
 
 /src/generated/prisma
 
-
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-
-
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-
 # Data exports (keep example files only)
 data/sqlite-export.json
 data/*.json
@@ -61,70 +53,26 @@ data/*.json
 import-log.txt
 backup_*.sql
 
-
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-
-
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-
-
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-
-
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-
 # User uploaded files
 /public/uploads/
 
-
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-
-
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-
-
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-
-# Claude Flow generated files
-.claude/settings.local.json
-.mcp.json
-claude-flow.config.json
-.swarm/
-.hive-mind/
+# Local AI tooling
+.claude/
 .claude-flow/
-memory/
-coordination/
-memory/claude-flow-data.json
-memory/sessions/*
-!memory/sessions/README.md
-memory/agents/*
-!memory/agents/README.md
-coordination/memory_bank/*
-coordination/subtasks/*
-coordination/orchestration/*
+.swarm/
+.mcp.json
+CLAUDE.md
+
+# Local databases
 *.db
 *.db-journal
 *.db-wal
 *.sqlite
 *.sqlite-journal
 *.sqlite-wal
-claude-flow
-# Removed Windows wrapper files per user request
-hive-mind-prompt-*.txt
-# Added by code-review-graph
+
+# Editor and assistant config
 .code-review-graph/
-.claude/settings.json.bak
-.claude/skills/debug-issue/
-.claude/skills/explore-codebase/
-.claude/skills/refactor-safely/
-.claude/skills/review-changes/
 .cursorrules
 .gemini/
 .github/

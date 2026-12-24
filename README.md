@@ -1,6 +1,6 @@
 # FreeBay
 
-An internal marketplace and auction platform built with Next.js 14 (App Router), TypeScript, Prisma, PostgreSQL, and NextAuth v5.
+A lightweight, self-hosted marketplace and auction app, like a small eBay. Built with Next.js 16 (App Router), React 19, TypeScript, Prisma, PostgreSQL, and NextAuth v5.
 
 ## Features
 
@@ -13,7 +13,7 @@ An internal marketplace and auction platform built with Next.js 14 (App Router),
 ## Quick Start
 
 ### Prerequisites
-- Node.js 20+
+- Node.js 20.9+
 - PostgreSQL 16 (or Docker / Docker Compose)
 
 ### 1. Install Dependencies
@@ -25,13 +25,20 @@ npm ci
 ```bash
 cp .env.local.example .env.local
 ```
-Set `DATABASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, and (optionally) `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+Set `DATABASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET` (generate one with `openssl rand -base64 32`), and (optionally) `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+
+No local PostgreSQL? Start the bundled one with `docker compose up -d postgres` and use:
+```bash
+DATABASE_URL="postgresql://postgres:postgres@localhost:5433/freebay?schema=public"
+```
 
 ### 3. Run Database Migrations & Seed
+Prisma doesn't read `.env.local` on its own, so load it with `dotenv`:
 ```bash
-npx prisma migrate deploy
-npx prisma db seed
+npx dotenv -e .env.local -- npx prisma migrate deploy
+npx dotenv -e .env.local -- npx prisma db seed
 ```
+The seed creates an admin account (`admin@freebay.local` by default) and prints its generated password once. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env.local` first to choose your own.
 
 ### 4. Start Development Server
 ```bash
@@ -63,3 +70,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - [RBAC Roles & Permissions](./docs/RBAC.md)
 - [Deployment, OAuth & Database Setup](./docs/DEPLOYMENT.md)
 - [Testing Guide](./docs/TESTING.md)
+
+## License
+
+[MIT](./LICENSE)
